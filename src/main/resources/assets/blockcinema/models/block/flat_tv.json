@@ -1,0 +1,6 @@
+{
+  "parent": "blockcinema:block/flat_tv_base",
+  "textures": {
+    "screen": "blockcinema:block/tv_front"
+  }
+}

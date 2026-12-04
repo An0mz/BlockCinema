@@ -50,7 +50,6 @@ public final class TvScreen extends PanelScreen {
     private boolean builtOn;
     /** Asked once per opening: a YouTube TV is on but this player hasn't agreed to YouTube's terms. */
     private boolean askedToAgree;
-    private float volumeBeforeMute = 1;
     private int cardY;
     private int sectionY;
     private int queueY;
@@ -106,6 +105,11 @@ public final class TvScreen extends PanelScreen {
             addRenderableWidget(new IconButton(headerX, headerY, iconSize, Icon.EYE, Component.translatable(key("watch_here")),
                     IconButton.Style.GHOST, () -> minecraft.setScreen(new TvWatchScreen(screen))));
         }
+        headerX -= iconSize + 4;
+        addRenderableWidget(new IconButton(headerX, headerY, iconSize,
+                () -> BlockCinemaClientConfig.muteAll() ? Icon.MUTE : Icon.VOLUME,
+                Component.translatable(key("mute_all")), IconButton.Style.GHOST,
+                () -> BlockCinemaClientConfig.setMuteAll(!BlockCinemaClientConfig.muteAll())));
         headerX -= iconSize + 4;
         addRenderableWidget(new IconButton(headerX, headerY, iconSize, Icon.STAR, Component.translatable(key("saved")),
                 IconButton.Style.GHOST, () -> {
@@ -191,7 +195,7 @@ public final class TvScreen extends PanelScreen {
                 Component.translatable(key("skip_back"), SKIP_SECONDS), IconButton.Style.GHOST, () -> TvRemote.skip(screen, -SKIP_SECONDS)));
         addRenderableWidget(new IconButton(mid + 12 + 6, rowY + 2, 20, Icon.FORWARD,
                 Component.translatable(key("skip_forward"), SKIP_SECONDS), IconButton.Style.GHOST, () -> TvRemote.skip(screen, SKIP_SECONDS)));
-        addRenderableWidget(new IconButton(x + 6, rowY + 2, 20, () -> TvPlayers.volume(screen) <= 0 ? Icon.MUTE : Icon.VOLUME,
+        addRenderableWidget(new IconButton(x + 6, rowY + 2, 20, () -> TvPlayers.muted(screen) ? Icon.MUTE : Icon.VOLUME,
                 Component.translatable(key("mute")), IconButton.Style.GHOST, this::toggleMute));
         volume = addRenderableWidget(new VolumeSlider(x + 28, rowY + 6, 44, screen));
         addRenderableWidget(new IconButton(mid - 12 - 6 - 20 - 4 - 20, rowY + 2, 20, Icon.PREVIOUS,
@@ -241,13 +245,7 @@ public final class TvScreen extends PanelScreen {
     }
 
     private void toggleMute() {
-        float now = TvPlayers.volume(screen);
-        if (now > 0) {
-            volumeBeforeMute = now;
-            TvPlayers.setVolume(screen, 0);
-        } else {
-            TvPlayers.setVolume(screen, volumeBeforeMute);
-        }
+        TvPlayers.toggleMute(screen);
         volume.show(TvPlayers.volume(screen));
     }
 

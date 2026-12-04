@@ -35,7 +35,6 @@ public final class TvFullscreenScreen extends Screen {
     private boolean vertical;
     private TimeBar timeBar;
     private VolumeSlider volume;
-    private float volumeBeforeMute = 1;
     private int picX;
     private int picY;
     private int picW;
@@ -116,7 +115,7 @@ public final class TvFullscreenScreen extends Screen {
     }
 
     private IconButton muteButton(int x, int y) {
-        return new IconButton(x, y, 20, () -> TvPlayers.volume(screen) <= 0 ? Icon.MUTE : Icon.VOLUME,
+        return new IconButton(x, y, 20, () -> TvPlayers.muted(screen) ? Icon.MUTE : Icon.VOLUME,
                 Component.translatable(key("mute")), IconButton.Style.GHOST, this::toggleMute);
     }
 
@@ -142,13 +141,8 @@ public final class TvFullscreenScreen extends Screen {
     }
 
     private void toggleMute() {
-        float now = TvPlayers.volume(screen);
-        if (now > 0) {
-            volumeBeforeMute = now;
-            setVolume(0);
-        } else {
-            setVolume(volumeBeforeMute);
-        }
+        TvPlayers.toggleMute(screen);
+        volume.show(TvPlayers.volume(screen));
     }
 
     private void setVolume(float value) {

@@ -72,6 +72,7 @@ public final class TvPlayers {
     private static final Long2ObjectMap<Playing> PLAYING = new Long2ObjectOpenHashMap<>();
     private static final WatchPositions POSITIONS =
             new WatchPositions(FMLPaths.CONFIGDIR.get().resolve(BlockCinema.MODID).resolve("positions.json"));
+    private static final MutedTvs MUTED = new MutedTvs(FMLPaths.CONFIGDIR.get().resolve(BlockCinema.MODID).resolve("muted.json"));
     private static final Consumer<Position> NOTHING = position -> {
     };
     private static final Long2ObjectMap<Hidden> HIDDEN = new Long2ObjectOpenHashMap<>();
@@ -123,6 +124,8 @@ public final class TvPlayers {
         long seekSentMillis;
         boolean seekLoaded;
         float userVolume = BlockCinemaClientConfig.startVolume();
+        /** What unmuting goes back to. */
+        float volumeBeforeMute = userVolume;
         float worldGain = 1;
         boolean fullscreen;
         int width = WIDTH;
@@ -267,9 +270,38 @@ public final class TvPlayers {
     public static void setVolume(BlockPos origin, float volume) {
         Playing playing = PLAYING.get(origin.asLong());
         if (playing != null) {
+            float before = playing.userVolume;
             playing.userVolume = Math.max(0, Math.min(1, volume));
+            if (playing.userVolume > 0) {
+                playing.volumeBeforeMute = playing.userVolume;
+            }
             BlockCinemaClientConfig.rememberVolume(playing.userVolume);
+            ClientLevel level = Minecraft.getInstance().level;
+            if (level != null && (before <= 0) != (playing.userVolume <= 0)) {
+                MUTED.set(level, origin, playing.userVolume <= 0);
+            }
             sendState(playing, playing.worldGain * playing.userVolume, playing.visible);
+        }
+    }
+
+    /** Whether this player hears nothing from the screen: muted on its own, or all TVs are. */
+    public static boolean muted(BlockPos origin) {
+        return BlockCinemaClientConfig.muteAll() || volume(origin) <= 0;
+    }
+
+    /**
+     * The mute button of a screen. With all TVs muted it unmutes them (and this one, if it was muted on its
+     * own too), as the button shows muted then.
+     */
+    public static void toggleMute(BlockPos origin) {
+        Playing playing = PLAYING.get(origin.asLong());
+        if (BlockCinemaClientConfig.muteAll()) {
+            BlockCinemaClientConfig.setMuteAll(false);
+            if (playing != null && playing.userVolume <= 0) {
+                setVolume(origin, playing.volumeBeforeMute);
+            }
+        } else if (playing != null) {
+            setVolume(origin, playing.userVolume > 0 ? 0 : playing.volumeBeforeMute);
         }
     }
 
@@ -433,7 +465,11 @@ public final class TvPlayers {
                 }
                 page = VideoLinks.videoPage(url, null);
             }
+            boolean first = playing == null;
             playing = start(origin, playing, withStart(page, source.position(clockTicks)), key, resumeKey, onStop);
+            if (first && MUTED.contains(level, origin)) {
+                playing.userVolume = 0;
+            }
         }
         wanted.add(origin.asLong());
         boolean portrait = playing.fullscreen ? playing.verticalView : layout.portrait();
@@ -565,7 +601,8 @@ public final class TvPlayers {
         }
         Options options = Minecraft.getInstance().options;
         float gain = options.getSoundSourceVolume(SoundSource.MASTER) * options.getSoundSourceVolume(SoundSource.RECORDS);
-        playing.worldGain = gain * (playing.fullscreen ? 1 : TvVolume.falloff(distance(layout, player.getEyePosition())));
+        playing.worldGain = BlockCinemaClientConfig.muteAll() ? 0
+                : gain * (playing.fullscreen ? 1 : TvVolume.falloff(distance(layout, player.getEyePosition())));
         Vec3 toScreen = layout.bounds().getCenter().subtract(player.getEyePosition());
         float pan = playing.fullscreen || !BlockCinemaClientConfig.directionalSound() ? 0
                 : TvVolume.pan(toScreen.x, toScreen.z, player.getYRot());

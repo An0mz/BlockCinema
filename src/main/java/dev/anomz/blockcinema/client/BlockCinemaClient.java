@@ -9,6 +9,9 @@ import dev.anomz.blockcinema.client.browser.TvPlayers;
 import dev.anomz.blockcinema.client.render.TvRenderer;
 import dev.anomz.blockcinema.client.screen.TvScreen;
 import dev.anomz.blockcinema.item.RemoteItem;
+import com.mojang.blaze3d.platform.InputConstants;
+
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
@@ -24,6 +27,7 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RenderHighlightEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
@@ -37,6 +41,7 @@ public final class BlockCinemaClient {
         container.registerConfig(ModConfig.Type.CLIENT, BlockCinemaClientConfig.SPEC);
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         modEventBus.addListener(BlockCinemaClient::onRegisterRenderers);
+        modEventBus.addListener(BlockCinemaClient::onRegisterKeys);
         NeoForge.EVENT_BUS.addListener(BlockCinemaClient::onRightClickBlock);
         NeoForge.EVENT_BUS.addListener(BlockCinemaClient::onRightClickItem);
         NeoForge.EVENT_BUS.addListener(BlockCinemaClient::onRenderBlockOutline);
@@ -50,8 +55,24 @@ public final class BlockCinemaClient {
     /** Counts client ticks; game time can't be used, as it stands still while singleplayer is paused. */
     private static int ticks;
 
+    /** Mutes or unmutes every TV for this player; unbound at first. */
+    private static final KeyMapping MUTE_ALL_KEY = new KeyMapping("key." + BlockCinema.MODID + ".mute_all",
+            InputConstants.UNKNOWN.getValue(), "key.categories." + BlockCinema.MODID);
+
+    private static void onRegisterKeys(RegisterKeyMappingsEvent event) {
+        event.register(MUTE_ALL_KEY);
+    }
+
     private static void onClientTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
+        while (MUTE_ALL_KEY.consumeClick()) {
+            boolean mute = !BlockCinemaClientConfig.muteAll();
+            BlockCinemaClientConfig.setMuteAll(mute);
+            if (minecraft.player != null) {
+                minecraft.player.displayClientMessage(
+                        Component.translatable("message." + BlockCinema.MODID + (mute ? ".all_muted" : ".all_unmuted")), true);
+            }
+        }
         if (minecraft.level != null && minecraft.player != null && ++ticks % 2 == 0) {
             TvPlayers.tick(minecraft.level, minecraft.player);
         }

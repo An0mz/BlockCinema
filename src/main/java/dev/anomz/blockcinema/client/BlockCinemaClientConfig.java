@@ -37,6 +37,9 @@ public final class BlockCinemaClientConfig {
             .comment("The volume a TV starts at for you, in percent. It follows the last volume you set on a TV,",
                     "so TVs keep your volume the next time they play.")
             .defineInRange("startVolume", 100, 0, 100);
+    private static final ModConfigSpec.BooleanValue MUTE_ALL = BUILDER
+            .comment("Mute every TV for you. Also set from the TV menu or its key (unbound at first, see Controls).")
+            .define("muteAll", false);
     private static final ModConfigSpec.BooleanValue DIRECTIONAL_SOUND = BUILDER
             .comment("Hear a TV from the side it is on, left or right. Only for video links and Jellyfin: YouTube and",
                     "Twitch don't allow changing their sound.")
@@ -107,9 +110,20 @@ public final class BlockCinemaClientConfig {
         return (SPEC.isLoaded() ? VOLUME.get() : 100) / 100f;
     }
 
+    public static boolean muteAll() {
+        return SPEC.isLoaded() && MUTE_ALL.get();
+    }
+
+    public static void setMuteAll(boolean mute) {
+        if (SPEC.isLoaded() && mute != MUTE_ALL.get()) {
+            MUTE_ALL.set(mute);
+            MUTE_ALL.save();
+        }
+    }
+
     /**
-     * Makes the volume the player just set on a TV the one TVs start at. Muting isn't kept, so a TV never
-     * starts silent. Written to the file by {@link #saveVolume}, not on every step of a slider.
+     * Makes the volume the player just set on a TV the one TVs start at. Muting isn't kept here, so other
+     * TVs never start silent (a muted TV is remembered on its own). Written to the file by {@link #saveVolume}, not on every step of a slider.
      */
     public static void rememberVolume(float volume) {
         int percent = Math.round(volume * 100);
