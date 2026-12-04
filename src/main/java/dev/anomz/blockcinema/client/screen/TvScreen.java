@@ -25,6 +25,7 @@ import dev.anomz.blockcinema.client.screen.ui.ServiceTile;
 import dev.anomz.blockcinema.client.screen.ui.TextButton;
 import dev.anomz.blockcinema.client.screen.ui.Ui;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -126,6 +127,9 @@ public final class TvScreen extends PanelScreen {
         if (source != null) {
             cardY = y;
             addControls(x, y, w);
+            if (source.service() == TvService.YOUTUBE) {
+                addCaptionsButton(x + w / 2, y + 22);
+            }
             y += CARD_H + 12;
         }
         builtQueue = queue();
@@ -224,6 +228,16 @@ public final class TvScreen extends PanelScreen {
                     TvRemote.turnOff(screen);
                     minecraft.setScreen(null);
                 }));
+    }
+
+    /** Between the two times under the time bar. Lit while captions are on; it is this player's setting for all TVs. */
+    private void addCaptionsButton(int mid, int y) {
+        boolean on = BlockCinemaClientConfig.youtubeCaptions();
+        TextButton captions = addRenderableWidget(new TextButton(mid - 12, y, 24, 13, Component.translatable(key("captions")), on, () -> {
+            BlockCinemaClientConfig.setYoutubeCaptions(!on);
+            rebuildWidgets();
+        }));
+        captions.setTooltip(Tooltip.create(Component.translatable(key(on ? "captions_off" : "captions_on"))));
     }
 
     private boolean lyingFlat() {

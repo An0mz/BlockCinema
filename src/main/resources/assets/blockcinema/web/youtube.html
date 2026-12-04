@@ -199,6 +199,12 @@
           var codes = { 2: 'bad_video', 5: 'playback', 100: 'not_found', 101: 'no_embed', 150: 'no_embed' };
           reportError(codes[event.data] || 'playback');
         },
+        // The captions module can load after the video starts, past the applyCaptions() done then.
+        onApiChange: function () {
+          if (!captions) {
+            applyCaptions();
+          }
+        },
         onStateChange: function (event) {
           if (event.data === YT.PlayerState.PLAYING) {
             played = true;

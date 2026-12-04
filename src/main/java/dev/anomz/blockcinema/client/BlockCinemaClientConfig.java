@@ -94,6 +94,13 @@ public final class BlockCinemaClientConfig {
         return SPEC.isLoaded() && CAPTIONS.get();
     }
 
+    public static void setYoutubeCaptions(boolean captions) {
+        if (SPEC.isLoaded() && captions != CAPTIONS.get()) {
+            CAPTIONS.set(captions);
+            CAPTIONS.save();
+        }
+    }
+
     public static boolean shows(TvService service) {
         if (!SPEC.isLoaded()) {
             return true;
