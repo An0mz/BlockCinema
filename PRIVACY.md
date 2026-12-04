@@ -1,6 +1,6 @@
 # Block Cinema privacy policy
 
-Last updated: 2026-10-22
+Last updated: 2026-12-04
 
 Block Cinema is a Minecraft mod made by Anomz. This policy explains what information Block Cinema handles
 and where it goes. Block Cinema's author doesn't run any server for the mod and doesn't collect, receive or
@@ -42,6 +42,8 @@ Each of them sees the requests your game makes to it, like any website you visit
 - `config/blockcinema/positions.json`: where you stopped YouTube videos and video links, to resume them.
 - `config/blockcinema/saved.json`: your favorites and the last 50 videos you put on a TV (not Jellyfin), with
   their names. "Clear history" in the TV menu empties the history.
+- `config/blockcinema/muted.json`: the TVs you muted, each by its place, dimension and the server address or
+  singleplayer world it is in.
 - `config/blockcinema/agreements.json`: whether you agreed to YouTube's terms.
 - The browser's cache and cookies, kept by MCEF (the mod that provides the browser) in its own folder.
 

@@ -11,6 +11,7 @@ TVs only show these services through their official players. There is no address
 - **TV** block: right-click it to pick what to watch. TVs facing the same way in a filled rectangle (up to 16 wide and 9 tall) join into one seamless screen; the picture is 16:9 (9:16 on screens taller than wide).
 - Screens on walls, **floors** and **ceilings**: look steeply down or up while placing a TV. The top of the picture points the way you face, and new floor or ceiling TVs line up with the ones next to them. The rotate button in the TV menu turns the picture a quarter turn.
 - **Diagonal TV**: a thin screen across the block at 45°. Diagonal TVs in a `\` or `/` line (and stacked up) join into one screen too.
+- **Flat TV**: a thin panel against a wall, floor or ceiling. Flat TVs join into big screens with each other, not with the other kinds.
 - **TV Remote**: sneak + right-click a TV to link it, then right-click anywhere within 48 blocks to open its menu.
 - **YouTube**: paste a video or playlist link. It plays in YouTube's official embedded player.
 - **Twitch**: type a channel name, or paste a channel, past video (VOD) or clip link. It plays in Twitch's official embedded player. Past videos seek, resume and stay in step like any video. Clips play in Twitch's clip player, which can't be controlled from outside: a clip is heard at Twitch's own volume when you are close and not at all further away, can't be paused or kept in step, and doesn't move the queue on when it ends.
@@ -25,7 +26,7 @@ TVs only show these services through their official players. There is no address
 - **Portrait screens**: a wall of TVs taller than wide shows a vertical 9:16 picture, so Shorts fill it.
 - **Queue**: while a TV plays, add more videos to its queue from the link screen or the Jellyfin library; they play one after another for everyone, and the TV menu shows what's up next (remove entries or skip).
 - **Redstone**: a signal on any TV of a screen pauses it for everyone; when the signal stops, it plays on (a video paused by hand stays paused).
-- Media controls in the TV menu: play/pause, a seek bar, -10s/+10s, previous/next, the TV's own volume and mute, and fullscreen (where Space, Left/Right, Up/Down and Esc work too).
+- Media controls in the TV menu: play/pause, a seek bar, -10s/+10s, previous/next, the TV's own volume and mute (a muted TV stays muted), mute all TVs, and fullscreen (where Space, Left/Right, Up/Down and Esc work too).
 - Sharp picture: big screens and fullscreen play in 1080p.
 - Sound fades with distance, following your Master and Jukebox/Note Blocks volume. With `directionalSound` on, video links and Jellyfin are also heard from the side the TV is on.
 - YouTube and video links resume where you left them.
@@ -51,6 +52,7 @@ TVs only show these services through their official players. There is no address
 | Item | Recipe |
 |---|---|
 | TV (x2) | `IGI / GRG / III` (iron ingot, black stained glass pane, redstone) |
+| Flat TV (x2) | `GRG / III` (black stained glass pane, redstone, iron ingot) |
 | TV Remote | Shapeless: iron ingot + redstone + any button + black dye |
 | Diagonal TV | A TV on its own (and a Diagonal TV on its own back to a TV) |
 
@@ -97,7 +99,8 @@ Other players watch along if they can reach your Jellyfin server and have a logi
 | `maxScreens` | `4` | Most TVs playing at once; the closest play. |
 | `keepPlayingOutOfSight` | `false` | Keep TVs playing when you aren't looking at them or are far away, as long as their area is loaded. Off: TVs stop past 96 blocks. On costs more CPU. A YouTube TV still pauses a few seconds after you look away. |
 | `quality` | `AUTO` | `AUTO` (1080p for big screens and fullscreen), `P720` or `P1080`. |
-| `startVolume` | `100` | The volume a TV starts at, in percent. It follows the last volume you set on a TV, so your volume is remembered (muting isn't). |
+| `startVolume` | `100` | The volume a TV starts at, in percent. It follows the last volume you set on a TV, so your volume is remembered. A muted TV is remembered on its own and doesn't change this. |
+| `muteAll` | `false` | Mute every TV for you. Also set from the TV menu or the Mute All TVs key (unbound at first, see Controls). |
 | `showYoutube`, `showTwitch`, `showJellyfin`, `showVideoLinks` | `true` | Which services the TV menu offers you. A hidden one still plays when someone else puts it on a TV. |
 | `directionalSound` | `false` | Hear a TV from the left or right, where it is. Video links and Jellyfin only: YouTube and Twitch don't allow changing their sound. |
 | `youtubeCaptions` | `false` | Show YouTube captions, in the game's language when the video has them. Off hides them even when YouTube would turn them on by itself. |
@@ -123,7 +126,7 @@ The full [privacy policy](PRIVACY.md) and [terms of use](TERMS.md) are in this r
 
 - Nothing is sent anywhere you didn't choose: the TV only contacts the service you picked (YouTube, Twitch, your Jellyfin server or the link you entered), plus MCEF's first-start download.
 - Your Jellyfin login token is saved on your computer only (`config/blockcinema/jellyfin.json`) and is never sent to the Minecraft server or other players. A Jellyfin TV shares only the server's ID and the video's ID.
-- Where you stopped YouTube videos and links is saved in `config/blockcinema/positions.json`, and your favorites and history in `config/blockcinema/saved.json`, on your computer.
+- Where you stopped YouTube videos and links is saved in `config/blockcinema/positions.json`, and your favorites and history in `config/blockcinema/saved.json`, and which TVs you muted in `config/blockcinema/muted.json`, on your computer.
 
 ## Notes on services
 

@@ -3,6 +3,26 @@
 All notable changes to Block Cinema. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-04
+
+### Added
+
+- **Flat TV**: a thin panel that hangs on a wall, lies on a floor or sticks to a ceiling. Flat TVs side by side join
+  into big screens like TVs do, but don't join with the other kinds. Crafted from black stained glass panes,
+  redstone and iron ingots (makes 2).
+- **Mute all TVs**: a button in the TV menu, a key (unbound at first, see Controls) and the `muteAll` player
+  setting.
+- A **CC** button in the TV menu turns YouTube captions on or off.
+
+### Changed
+
+- A TV you mute stays muted when it plays again, also after rejoining or restarting the game.
+- Clients and servers must both update, because of the new block.
+
+### Fixed
+
+- YouTube captions turned off no longer show up when YouTube loads them late.
+
 ## [0.2.0] - 2026-11-12
 
 ### Added
